@@ -44,6 +44,21 @@
             <div class="section-head">
                 <h2>Manage User Roles &amp; Accounts</h2>
             </div>
+            <div class="user-account-filters" role="search" aria-label="Filter user accounts">
+                <label class="user-email-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="userEmailSearch" placeholder="Search by user email..." autocomplete="off" aria-label="Search user accounts by email">
+                </label>
+                <label class="user-role-filter">
+                    <span class="sr-only">Filter user accounts by role</span>
+                    <select class="edit-input" id="userRoleFilter" aria-label="Filter user accounts by role">
+                        <option value="all">All roles</option>
+                        <option value="customer">Customers</option>
+                        <option value="staff">Staff</option>
+                    </select>
+                </label>
+                <span class="user-filter-count" id="userFilterCount" aria-live="polite">Loading accounts...</span>
+            </div>
             <div class="table-wrap">
                 <table class="data-table">
                     <thead><tr><th>User ID</th><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
