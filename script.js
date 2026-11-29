@@ -2421,12 +2421,41 @@ pages.admin = async () => {
         }
     });
 
+    const userEmailSearch=$('#userEmailSearch');
+    const userRoleFilter=$('#userRoleFilter');
+    const userFilterCount=$('#userFilterCount');
+    let allUsers=[];
+
+    const renderUsers=()=>{
+        const emailQuery=(userEmailSearch?.value||'').trim().toLowerCase();
+        const selectedRole=(userRoleFilter?.value||'all').toLowerCase();
+        const filteredUsers=allUsers.filter(u=>{
+            const email=String(u.email||'').toLowerCase();
+            const role=String(u.role||u.user_role||'customer').toLowerCase();
+            const matchesEmail=email.includes(emailQuery);
+            const matchesRole=selectedRole==='all'||role===selectedRole;
+            return matchesEmail&&matchesRole;
+        });
+
+        if(userFilterCount){
+            userFilterCount.textContent=`Showing ${filteredUsers.length} of ${allUsers.length} accounts`;
+        }
+
+        usersBody.innerHTML=filteredUsers.length?filteredUsers.map(u=>`<tr data-id="${esc(u.user_id)}"><td>${esc(String(u.user_id).slice(0,8))}</td><td>${esc(u.name||u.username||'')}</td><td>${esc(u.email||'')}</td><td><select class="edit-input" data-role ${u.user_id===admin.id?'disabled':''}>${['admin','staff','customer'].map(r=>`<option value="${r}" ${(u.role||u.user_role)===r?'selected':''}>${r}</option>`).join('')}</select></td><td>${u.is_active?'Active':'Suspended'}</td><td>${u.user_id===admin.id?'You':`<button class="btn btn-sm btn-soft" data-toggle>${u.is_active?'Suspend':'Reactivate'}</button>`}</td></tr>`).join('')
+            :'<tr><td colspan="6" class="table-empty">No user accounts match your search or selected role.</td></tr>';
+
+        $('#mAccounts').textContent=allUsers.length;
+    };
+
     const loadUsers=async()=>{
         const {data,error}=await sbClient.from('users').select('user_id,username,email,role,user_role,is_active,name').order('created_at',{ascending:false});
         if(error)throw error;
-        usersBody.innerHTML=(data||[]).map(u=>`<tr data-id="${u.user_id}"><td>${u.user_id.slice(0,8)}</td><td>${esc(u.name||u.username)}</td><td>${esc(u.email)}</td><td><select class="edit-input" data-role ${u.user_id===admin.id?'disabled':''}>${['admin','staff','customer'].map(r=>`<option value="${r}" ${(u.role||u.user_role)===r?'selected':''}>${r}</option>`).join('')}</select></td><td>${u.is_active?'Active':'Suspended'}</td><td>${u.user_id===admin.id?'You':`<button class="btn btn-sm btn-soft" data-toggle>${u.is_active?'Suspend':'Reactivate'}</button>`}</td></tr>`).join('');
-        $('#mAccounts').textContent=(data||[]).length;
+        allUsers=data||[];
+        renderUsers();
     };
+
+    userEmailSearch?.addEventListener('input',renderUsers);
+    userRoleFilter?.addEventListener('change',renderUsers);
     // Inventory is a first-class admin feature and must not depend on user/ticket queries.
     setupInventory($('#inventoryBody'),{canDelete:true,addButton:$('#addProductBtn')});
     loadUsers().catch(err=>{
@@ -2437,7 +2466,11 @@ pages.admin = async () => {
         if(!e.target.matches('[data-role]'))return;
         const id=e.target.closest('tr').dataset.id,role=e.target.value;
         const {error}=await sbClient.from('users').update({role,user_role:role}).eq('user_id',id);
-        if(error){toast(error.message,'error');return loadUsers();}toast('User role updated.');
+        if(error){toast(error.message,'error');return loadUsers();}
+        const updatedUser=allUsers.find(u=>u.user_id===id);
+        if(updatedUser){updatedUser.role=role;updatedUser.user_role=role;}
+        renderUsers();
+        toast('User role updated.');
     });
     usersBody.addEventListener('click',async e=>{
         if(!e.target.closest('[data-toggle]'))return;
