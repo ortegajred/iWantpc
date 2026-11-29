@@ -8,6 +8,8 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_uM3M9u329B9AjYI-K2eVrg_rQ90pObS
 const IMAGE_BUCKET = 'product-images';
 const GCASH_QR_BUCKET = 'gcash-qr';
 const PAYMENT_PROOF_BUCKET = 'payment-proofs';
+const FEATURED_SLIDES_BUCKET = 'featured-slides';
+const MAX_FEATURED_SLIDES = 5;
 const PAYMENT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const PAYMENT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -613,6 +615,103 @@ pages.signup = () => {
         setTimeout(() => { location.href = 'login.html'; }, 1000);
     });
 };
+
+
+/* ===== Customer homepage Featured Items slideshow ===== */
+async function initFeaturedSlideshow() {
+    const section = $('#featuredSection');
+    const stage = $('#featuredStage');
+    const fallback = $('#heroBannerFallback');
+    const dots = $('#featuredDots');
+    const previousButton = $('#featuredPrev');
+    const nextButton = $('#featuredNext');
+
+    if (!section || !stage || !dots) return;
+
+    const showFallback = () => {
+        section.hidden = true;
+        if (fallback) fallback.hidden = false;
+    };
+
+    try {
+        const { data, error } = await sbClient
+            .from('featured_slides')
+            .select('id,storage_path,display_order')
+            .order('display_order', { ascending: true });
+
+        if (error) throw error;
+
+        const slides = (data || []).slice(0, MAX_FEATURED_SLIDES);
+        if (!slides.length) {
+            showFallback();
+            return;
+        }
+
+        const storage = sbClient.storage.from(FEATURED_SLIDES_BUCKET);
+        stage.innerHTML = slides.map((slide, index) => {
+            const { data: publicData } = storage.getPublicUrl(slide.storage_path);
+            const imageUrl = publicData?.publicUrl || '';
+            return `<div class="featured-slide${index === 0 ? ' active' : ''}" aria-hidden="${index === 0 ? 'false' : 'true'}">
+                <img src="${esc(imageUrl)}" alt="Featured item ${index + 1}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+            </div>`;
+        }).join('');
+
+        dots.innerHTML = slides.map((slide, index) =>
+            `<button type="button" class="featured-dot${index === 0 ? ' active' : ''}" data-featured-dot="${index}" aria-label="Show featured image ${index + 1}" aria-current="${index === 0 ? 'true' : 'false'}"></button>`
+        ).join('');
+
+        section.hidden = false;
+        if (fallback) fallback.hidden = true;
+
+        let currentIndex = 0;
+        let timer = null;
+
+        const showSlide = (index) => {
+            currentIndex = (index + slides.length) % slides.length;
+            stage.querySelectorAll('.featured-slide').forEach((slide, i) => {
+                const active = i === currentIndex;
+                slide.classList.toggle('active', active);
+                slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+            });
+            dots.querySelectorAll('.featured-dot').forEach((dot, i) => {
+                const active = i === currentIndex;
+                dot.classList.toggle('active', active);
+                dot.setAttribute('aria-current', active ? 'true' : 'false');
+            });
+        };
+
+        const restartTimer = () => {
+            if (timer) clearInterval(timer);
+            if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                timer = setInterval(() => showSlide(currentIndex + 1), 2000);
+            }
+        };
+
+        previousButton?.addEventListener('click', () => {
+            showSlide(currentIndex - 1);
+            restartTimer();
+        });
+        nextButton?.addEventListener('click', () => {
+            showSlide(currentIndex + 1);
+            restartTimer();
+        });
+        dots.addEventListener('click', (event) => {
+            const dot = event.target.closest('[data-featured-dot]');
+            if (!dot) return;
+            showSlide(Number(dot.dataset.featuredDot));
+            restartTimer();
+        });
+
+        const hasMultipleSlides = slides.length > 1;
+        if (previousButton) previousButton.hidden = !hasMultipleSlides;
+        if (nextButton) nextButton.hidden = !hasMultipleSlides;
+        dots.hidden = !hasMultipleSlides;
+        restartTimer();
+    } catch (error) {
+        console.warn('Featured slideshow could not be loaded:', error);
+        showFallback();
+    }
+}
 
 pages.home = async () => {
     const user = guard();
@@ -1327,6 +1426,7 @@ pages.signup = () => {
 
 pages.home = async () => {
     const user=guard(); if(!user) return;
+    await initFeaturedSlideshow();
     const shell=initShell(user), grid=$('#productGrid'), search=$('#searchInput');
     let category='all', sales={};
     const render=()=>{
@@ -2078,6 +2178,178 @@ function makeDashboardTablesCollapsible(root, labels) {
 pages.admin = async () => {
     const admin=guard(['admin']);if(!admin)return;
     const usersBody=$('#usersBody');
+
+    // Admin-only Featured Items slideshow management.
+    const featuredInput = $('#featuredSlideInput');
+    const featuredUploadButton = $('#uploadFeaturedSlidesBtn');
+    const featuredCount = $('#featuredSlideCount');
+    const featuredStatus = $('#featuredSlidesStatus');
+    const featuredList = $('#featuredSlidesAdminList');
+    let featuredSlides = [];
+    let isUploadingFeatured = false;
+
+    const featuredPublicUrl = (path) =>
+        sbClient.storage.from(FEATURED_SLIDES_BUCKET).getPublicUrl(path).data.publicUrl;
+
+    const renderFeaturedSlides = () => {
+        if (featuredCount) featuredCount.textContent = `${featuredSlides.length} / ${MAX_FEATURED_SLIDES} images`;
+        if (featuredUploadButton) {
+            featuredUploadButton.disabled = isUploadingFeatured || !featuredInput?.files?.length || featuredSlides.length >= MAX_FEATURED_SLIDES;
+        }
+        if (!featuredList) return;
+
+        featuredList.innerHTML = featuredSlides.length
+            ? featuredSlides.map((slide) => `
+                <article class="featured-admin-card" data-featured-id="${esc(slide.id)}">
+                    <img src="${esc(featuredPublicUrl(slide.storage_path))}" alt="Featured slideshow image ${Number(slide.display_order)}" loading="lazy">
+                    <div class="featured-admin-card-footer">
+                        <span>Slide ${Number(slide.display_order)}</span>
+                        <button type="button" class="btn btn-sm btn-outline danger" data-delete-featured="${esc(slide.id)}">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </article>`).join('')
+            : '<div class="featured-admin-empty">No featured images uploaded yet. Choose images above to add them to the homepage.</div>';
+    };
+
+    const loadFeaturedSlides = async () => {
+        const { data, error } = await sbClient
+            .from('featured_slides')
+            .select('id,storage_path,display_order,created_at')
+            .order('display_order', { ascending: true });
+        if (error) throw error;
+        featuredSlides = data || [];
+        renderFeaturedSlides();
+        if (featuredStatus) {
+            featuredStatus.textContent = featuredSlides.length
+                ? 'These images are currently displayed in the customer homepage slideshow.'
+                : 'No images are published. The homepage will show its original banner until images are added.';
+        }
+    };
+
+    featuredInput?.addEventListener('change', () => {
+        const files = Array.from(featuredInput.files || []);
+        const availableSlots = MAX_FEATURED_SLIDES - featuredSlides.length;
+
+        if (files.length > availableSlots) {
+            featuredInput.value = '';
+            if (featuredStatus) featuredStatus.textContent = `You can add only ${Math.max(availableSlots, 0)} more image(s).`;
+            toast(`The slideshow can contain a maximum of ${MAX_FEATURED_SLIDES} images.`, 'error');
+            renderFeaturedSlides();
+            return;
+        }
+
+        const invalidFile = files.find(file =>
+            !PAYMENT_IMAGE_TYPES.includes(file.type) || file.size > PAYMENT_IMAGE_MAX_BYTES
+        );
+        if (invalidFile) {
+            featuredInput.value = '';
+            if (featuredStatus) featuredStatus.textContent = 'Choose JPG, PNG, or WEBP images up to 5 MB each.';
+            toast('Choose JPG, PNG, or WEBP images up to 5 MB each.', 'error');
+            renderFeaturedSlides();
+            return;
+        }
+
+        if (featuredStatus) {
+            featuredStatus.textContent = files.length
+                ? `${files.length} image(s) selected. Click Upload Selected Images to publish them.`
+                : 'No images selected.';
+        }
+        renderFeaturedSlides();
+    });
+
+    featuredUploadButton?.addEventListener('click', async () => {
+        const files = Array.from(featuredInput?.files || []);
+        if (!files.length) return toast('Choose at least one image first.', 'error');
+
+        isUploadingFeatured = true;
+        featuredUploadButton.disabled = true;
+        let uploadedCount = 0;
+        try {
+            await loadFeaturedSlides();
+            const occupiedSlots = new Set(featuredSlides.map(slide => Number(slide.display_order)));
+            const freeSlots = Array.from({ length: MAX_FEATURED_SLIDES }, (_, i) => i + 1)
+                .filter(slot => !occupiedSlots.has(slot));
+
+            if (files.length > freeSlots.length) {
+                throw new Error(`Only ${freeSlots.length} slideshow slot(s) are available.`);
+            }
+
+            for (const file of files) {
+                const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+                const uniqueName = (window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+                const storagePath = `slides/${uniqueName}.${extension}`;
+
+                const { error: uploadError } = await sbClient.storage
+                    .from(FEATURED_SLIDES_BUCKET)
+                    .upload(storagePath, file, {
+                        contentType: file.type,
+                        cacheControl: '3600',
+                        upsert: false
+                    });
+                if (uploadError) throw uploadError;
+
+                const { error: insertError } = await sbClient.from('featured_slides').insert({
+                    storage_path: storagePath,
+                    display_order: freeSlots.shift()
+                });
+
+                if (insertError) {
+                    await sbClient.storage.from(FEATURED_SLIDES_BUCKET).remove([storagePath]);
+                    throw insertError;
+                }
+                uploadedCount += 1;
+            }
+
+            featuredInput.value = '';
+            await loadFeaturedSlides();
+            toast(`${uploadedCount} featured image(s) uploaded successfully.`);
+        } catch (error) {
+            await loadFeaturedSlides().catch(() => {});
+            toast(error.message || 'Could not upload featured images.', 'error');
+        } finally {
+            isUploadingFeatured = false;
+            renderFeaturedSlides();
+        }
+    });
+
+    featuredList?.addEventListener('click', async (event) => {
+        const deleteButton = event.target.closest('[data-delete-featured]');
+        if (!deleteButton) return;
+
+        const slide = featuredSlides.find(item => item.id === deleteButton.dataset.deleteFeatured);
+        if (!slide) return;
+        if (!confirm(`Delete Featured Item slide ${Number(slide.display_order)}?`)) return;
+
+        deleteButton.disabled = true;
+        try {
+            const { error: rowError } = await sbClient
+                .from('featured_slides')
+                .delete()
+                .eq('id', slide.id);
+            if (rowError) throw rowError;
+
+            const { error: storageError } = await sbClient.storage
+                .from(FEATURED_SLIDES_BUCKET)
+                .remove([slide.storage_path]);
+
+            await loadFeaturedSlides();
+            if (storageError) {
+                toast('The slide was removed from the homepage, but its stored image could not be deleted. Check Storage permissions.', 'error');
+            } else {
+                toast('Featured image deleted.');
+            }
+        } catch (error) {
+            deleteButton.disabled = false;
+            toast(error.message || 'Could not delete this featured image.', 'error');
+        }
+    });
+
+    loadFeaturedSlides().catch(error => {
+        console.error('Featured slideshow admin:', error);
+        if (featuredStatus) featuredStatus.textContent = 'Could not load slides. Run featured_slides_setup.sql in the Supabase SQL Editor and check the Storage policies.';
+        if (featuredList) featuredList.innerHTML = '<div class="featured-admin-empty">Featured slideshow setup is required in Supabase before images can be managed.</div>';
+    });
 
     // Admin-only GCash QR management. Customers only receive public read access to this QR image.
     const qrInput = $('#gcashQrFile');
