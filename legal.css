@@ -61,3 +61,55 @@
     .legal-card { padding: 20px; }
     .legal-section { padding: 15px 0; }
 }
+
+
+/* ---------- Legal page responsive refinements ---------- */
+.legal-page {
+    width: 100%;
+    min-width: 0;
+}
+
+.legal-card {
+    overflow-wrap: anywhere;
+}
+
+.legal-card > h1 {
+    font-size: clamp(24px, 4.5vw, 34px);
+}
+
+@media (max-width: 640px) {
+    .legal-page {
+        padding-left: 14px;
+        padding-right: 14px;
+        margin-top: 20px;
+    }
+
+    .legal-card {
+        padding: 20px 16px;
+    }
+
+    .legal-card > h1 {
+        font-size: 24px;
+        line-height: 1.25;
+    }
+
+    .legal-section h2 {
+        font-size: 16px;
+        line-height: 1.35;
+    }
+
+    .legal-section p,
+    .legal-section li {
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .legal-section ul,
+    .legal-section ol {
+        margin-left: 18px;
+    }
+
+    .legal-footer-links {
+        gap: 14px;
+    }
+}
