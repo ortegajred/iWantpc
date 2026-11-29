@@ -2202,8 +2202,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </section>
                     <section class="footer-section" aria-labelledby="footerHelp">
                         <h3 id="footerHelp">NEED HELP?</h3>
-                        <a href="tel:+639562360252">Contact Us: 0956 236 0252</a>
-                        <a href="mailto:iwantpc.cpaa@gmail.com">Email Us: iwantpc.cpaa@gmail.com</a>
+                        <p class="footer-contact">Contact Us: 0956 236 0252</p>
+                        <p class="footer-contact">Email Us: iwantpc.cpaa@gmail.com</p>
                         <a href="https://maps.app.goo.gl/a7qYShgeQ9ECe7h88" target="_blank" rel="noopener noreferrer">Visit Us</a>
                     </section>
                     <section class="footer-section" aria-labelledby="footerSocials">
