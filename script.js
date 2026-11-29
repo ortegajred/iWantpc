@@ -1104,17 +1104,6 @@ pages.admin = () => {
         write(KEY.bookings, bookings);
         renderServices(); toast(`Claim ${btn.dataset.decide.toLowerCase()}.`);
     });
-    $('#addUserBtn').addEventListener('click', () => {
-        const name = (prompt('Full name of the new user:') || '').trim();
-        const email = (prompt('Email address:') || '').trim().toLowerCase();
-        if (!name || !email) return;
-        const users = read(KEY.users, []);     /* was an undeclared variable (crashed in strict mode) */
-        if (users.some(u => u.email.toLowerCase() === email)) return toast('That email already has an account.', 'error');
-        users.push(person({ id: 'USR-' + String(users.length + 1).padStart(3, '0'), name, username: email.split('@')[0], email, password: 'changeme123', role: 'customer' }));
-        write(KEY.users, users);
-        renderUsers(); toast('User added with the temporary password "changeme123".');
-    });
-
     setupInventory($('#inventoryBody'), { canDelete: true, addButton: $('#addProductBtn') });
     renderUsers();
     renderServices();
@@ -2185,24 +2174,6 @@ pages.admin = async () => {
         const {error}=await sbClient.from('users').update({is_active:active}).eq('user_id',id);
         if(error)return toast(error.message,'error');await loadUsers();toast('Account status updated.');
     });
-    $('#addUserBtn').addEventListener('click',async()=>{
-        const name=(prompt('Full name for the new account:')||'').trim();
-        if(!name)return;
-        const email=(prompt('Email address for the invitation:')||'').trim().toLowerCase();
-        if(!email)return;
-        if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return toast('Enter a valid email address.','error');
-        const role=(prompt('Assign role: admin, staff, or customer','staff')||'').trim().toLowerCase();
-        if(!['admin','staff','customer'].includes(role))return toast('Role must be admin, staff, or customer.','error');
-        try{
-            const {data,error}=await sbClient.functions.invoke('admin-invite-user',{body:{name,email,role}});
-            if(error)throw error;
-            await loadUsers();
-            toast(data?.message||`Invitation sent to ${email}.`);
-        }catch(err){
-            console.error('Admin invite:',err);
-            toast(err.message||'Could not send the account invitation.','error');
-        }
-    });
     sbClient.from('orders').select('total_amount,order_status').then(({data,error})=>{
         if(error)throw error;
         $('#mOrders').textContent=(data||[]).length;
@@ -2221,7 +2192,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     const footer = $('#footer');
     if (footer) {
         footer.className = 'footer';
-        footer.innerHTML = '<div class="footer-container"><p class="copyright">&copy; 2026 iWant PC Inc. All rights reserved.</p><div class="footer-links"><a href="privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a><a href="terms-of-service.html" target="_blank" rel="noopener noreferrer">Terms of Service</a></div></div>';
+        footer.innerHTML = `
+            <div class="footer-container">
+                <div class="footer-grid">
+                    <section class="footer-section" aria-labelledby="footerPolicies">
+                        <h3 id="footerPolicies">OUR POLICIES</h3>
+                        <a href="privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+                        <a href="terms-of-service.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+                    </section>
+                    <section class="footer-section" aria-labelledby="footerHelp">
+                        <h3 id="footerHelp">NEED HELP?</h3>
+                        <a href="tel:+639562360252">Contact Us: 0956 236 0252</a>
+                        <a href="mailto:iwantpc.cpaa@gmail.com">Email Us: iwantpc.cpaa@gmail.com</a>
+                        <a href="https://maps.app.goo.gl/a7qYShgeQ9ECe7h88" target="_blank" rel="noopener noreferrer">Visit Us</a>
+                    </section>
+                    <section class="footer-section" aria-labelledby="footerSocials">
+                        <h3 id="footerSocials">SOCIALS</h3>
+                        <a href="https://web.facebook.com/iwantpccomputerpartsandaccessoriestrading" target="_blank" rel="noopener noreferrer">Facebook Page</a>
+                    </section>
+                </div>
+                <div class="footer-bottom">
+                    <p class="copyright">&copy; 2026 iWant PC Inc. All rights reserved.</p>
+                </div>
+            </div>`;
     }
     document.addEventListener('click', async e => {
         if (e.target.closest('[data-logout]')) { e.preventDefault(); await sbClient.auth.signOut(); AUTH_USER=null; location.href='login.html'; }
