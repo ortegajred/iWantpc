@@ -275,15 +275,18 @@ select option { background: #1e293b; color: #fff; }
 .proof { display: block; margin-top: 6px; font-size: 12px; color: #34d399; }
 
 /* ---------- Footer ---------- */
-.footer { width: 100%; margin-top: auto; padding: 16px 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.1); }
-.footer-container { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-.copyright, .footer-links a { color: #94a3b8; font-size: 13px; }
-.footer-links { display: flex; gap: 24px; }
-.footer-links a { text-decoration: none; transition: color 0.2s; }
-.footer-links a:hover { color: #fff; text-decoration: underline; }
+.footer { width: 100%; margin-top: auto; padding: 30px 0 18px; background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.footer-container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.footer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding-bottom: 24px; }
+.footer-section h3 { color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: .08em; margin-bottom: 12px; }
+.footer-section a { display: block; width: fit-content; max-width: 100%; margin-top: 8px; color: #94a3b8; font-size: 13px; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; transition: color .2s, text-decoration-color .2s; }
+.footer-section a:hover { color: #fff; text-decoration: underline; }
+.footer-bottom { border-top: 1px solid rgba(255, 255, 255, .10); padding-top: 16px; }
+.copyright { color: #94a3b8; font-size: 13px; margin: 0; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .nav-container { flex-wrap: wrap; }
     .nav-links { flex-wrap: wrap; gap: 12px; }
     .search-box { order: 3; width: 100%; max-width: 100%; }
@@ -291,6 +294,12 @@ select option { background: #1e293b; color: #fff; }
     .hero-banner h1 { font-size: 28px; }
     .two-col, .form-row { grid-template-columns: 1fr; }
     .order-header { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 520px) {
+    .footer { padding-top: 24px; }
+    .footer-container { padding: 0 18px; }
+    .footer-grid { grid-template-columns: 1fr; gap: 22px; }
 }
 
 /* =====================================================================
