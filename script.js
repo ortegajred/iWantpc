@@ -683,7 +683,7 @@ async function initFeaturedSlideshow() {
         const restartTimer = () => {
             if (timer) clearInterval(timer);
             if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                timer = setInterval(() => showSlide(currentIndex + 1), 2000);
+                timer = setInterval(() => showSlide(currentIndex + 1), 5000);
             }
         };
 
