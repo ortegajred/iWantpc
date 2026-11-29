@@ -49,7 +49,30 @@
     </header>
 
     <main class="main-content">
-        <section class="hero-banner">
+        <section class="featured-section" id="featuredSection" hidden aria-labelledby="featuredHeading">
+            <div class="featured-section-head">
+                <div>
+                    <span class="badge">New Season Drop</span>
+                    <h1 id="featuredHeading">Featured Items</h1>
+                </div>
+                <a href="#products" class="btn btn-primary">Shop Collection <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="featured-slider" aria-roledescription="carousel" aria-label="Featured items">
+                <div class="featured-stage" id="featuredStage" aria-live="polite"></div>
+                <button type="button" class="featured-arrow featured-prev" id="featuredPrev" aria-label="Previous featured image">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" class="featured-arrow featured-next" id="featuredNext" aria-label="Next featured image">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="featured-controls">
+                <div class="featured-dots" id="featuredDots" aria-label="Choose featured image"></div>
+                <span class="featured-timing">Auto-sliding every 2 seconds</span>
+            </div>
+        </section>
+
+        <section class="hero-banner" id="heroBannerFallback">
             <div class="hero-text">
                 <span class="badge">New Season Drop</span>
                 <h1>Upgrade Your Digital Workspace</h1>
