@@ -1279,3 +1279,17 @@ body[data-page="staff"] .table-wrap .data-table {
         margin-left: 0;
     }
 }
+
+/* Prevent text selection on non-input website content */
+body {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Keep form fields usable */
+input,
+textarea,
+select {
+    -webkit-user-select: text;
+    user-select: text;
+}
