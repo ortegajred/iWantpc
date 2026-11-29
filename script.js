@@ -2509,11 +2509,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <h3 id="footerHelp">NEED HELP?</h3>
                         <p class="footer-contact">Contact Us: 0956 236 0252</p>
                         <p class="footer-contact">Email Us: iwantpc.cpaa@gmail.com</p>
-                        <a href="https://maps.app.goo.gl/a7qYShgeQ9ECe7h88" target="_blank" rel="noopener noreferrer">Visit Us</a>
+                        <a href="https://maps.app.goo.gl/a7qYShgeQ9ECe7h88" target="_blank" rel="noopener noreferrer">Visit Us: 
+Unit 3K-D 3rd Floor Gilmore IT Center #8 Gilmore Avenue, Cor. 1st St New Manila, Brgy. Valencia, Quezon City, Philippines</a>
                     </section>
                     <section class="footer-section" aria-labelledby="footerSocials">
                         <h3 id="footerSocials">SOCIALS</h3>
-                        <a href="https://web.facebook.com/iwantpccomputerpartsandaccessoriestrading" target="_blank" rel="noopener noreferrer">Facebook Page</a>
+                        <a href="https://web.facebook.com/iwantpccomputerpartsandaccessoriestrading" target="_blank" rel="noopener noreferrer">Facebook Page: i Want PC</a>
                     </section>
                 </div>
                 <div class="footer-bottom">
