@@ -52,6 +52,28 @@
             </div>
         </section>
 
+        <section class="card featured-admin-panel" id="featuredSlidesCard">
+            <div class="section-head">
+                <div>
+                    <h2><i class="fa-solid fa-images"></i> Featured Items Slideshow</h2>
+                    <p class="hint">Upload and manage the images shown in the customer homepage slideshow. Maximum of 5 images.</p>
+                </div>
+                <strong class="featured-admin-count" id="featuredSlideCount">0 / 5 images</strong>
+            </div>
+            <div class="featured-admin-upload">
+                <label class="btn btn-sm btn-soft" for="featuredSlideInput">
+                    <i class="fa-solid fa-image"></i> Choose Images
+                </label>
+                <input type="file" id="featuredSlideInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
+                <button type="button" class="btn btn-sm btn-primary" id="uploadFeaturedSlidesBtn" disabled>
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload Selected Images
+                </button>
+            </div>
+            <p class="hint" id="featuredSlidesStatus" role="status">Loading featured images...</p>
+            <small class="hint">JPG, PNG, or WEBP only. Maximum 5 MB per image. Only administrators can add or delete slideshow images.</small>
+            <div class="featured-admin-grid" id="featuredSlidesAdminList"></div>
+        </section>
+
     </main>
     <!-- Add / edit component. The spec fields below are generated from the chosen category (see SPEC_FIELDS in script.js). -->
     <dialog class="modal" id="productModal" aria-labelledby="modalTitle">
