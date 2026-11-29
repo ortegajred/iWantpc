@@ -81,3 +81,67 @@ body {
 .login-footer { text-align: center; margin-top: 24px; font-size: 14px; color: #cbd5e1; }
 .login-footer a, .link { color: #8b9cf7; text-decoration: none; font-weight: 600; }
 .login-footer a:hover, .link:hover { text-decoration: underline; }
+
+
+/* ---------- Authentication mobile refinements ---------- */
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+@media (max-width: 520px) {
+    body {
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 16px;
+        background-attachment: scroll;
+    }
+
+    .login-container {
+        max-width: 460px;
+        padding: 28px 22px;
+        border-radius: 14px;
+    }
+
+    .login-container:hover {
+        transform: none;
+    }
+
+    .login-logo {
+        width: 112px;
+    }
+
+    .login-header {
+        margin-bottom: 24px;
+    }
+
+    .login-header h2 {
+        font-size: 25px;
+    }
+
+    .input-group {
+        margin-bottom: 16px;
+    }
+
+    .input-wrapper input {
+        min-height: 46px;
+        font-size: 16px;
+    }
+
+    .btn-submit {
+        min-height: 46px;
+    }
+}
+
+@media (max-width: 360px) {
+    body {
+        padding: 12px;
+    }
+
+    .login-container {
+        padding: 24px 18px;
+    }
+
+    .login-header h2 {
+        font-size: 23px;
+    }
+}
